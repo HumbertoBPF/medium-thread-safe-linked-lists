@@ -9,7 +9,7 @@ from linked_lists import LinkedList, SimpleLinkedList, StandardConcurrentLinkedL
 # Maximum number of threads to be used when comparing the performance of the linked lists
 N_THREADS = 8
 # Number of items to inser in the linked list before the lookup comparison
-NUM_ITEMS = 10**3
+NUM_ITEMS = 10**6
 
 def test_simple_linked_list():
     linked_list = SimpleLinkedList()
@@ -108,11 +108,8 @@ def insert_in_threads(linked_list: LinkedList, n_threads: int) -> float:
     linked_list.clear()
     threads = []
 
-    # Number of insert operations to be run in each thread
-    n_inserts_per_thread = 10 ** 5
-
     for i in range(n_threads):
-        threads.append(threading.Thread(target=insert_n_times, args=(linked_list, n_inserts_per_thread, 2 * i * n_inserts_per_thread)))
+        threads.append(threading.Thread(target=insert_n_times, args=(linked_list, 1, 2 * i)))
 
     return start_and_measure_threads(threads)
 
@@ -126,11 +123,8 @@ def lookup_in_threads(linked_list: LinkedList, n_threads: int) -> float:
     """
     threads = []
 
-    # Number of lookup operations to be run in each thread
-    n_lookups_per_thread = 10 ** 5
-
     for i in range(n_threads):
-        threads.append(threading.Thread(target=lookup_n_times, args=(linked_list, n_lookups_per_thread)))
+        threads.append(threading.Thread(target=lookup_n_times, args=(linked_list, 1)))
 
     return start_and_measure_threads(threads)
 
@@ -156,7 +150,7 @@ def build_and_show_comparative_plot(
     ax.legend()
     ax.set_title(f"{linked_list_1_label} vs {linked_list_2_label}")
     ax.set_xlabel("Number of threads")
-    ax.set_ylabel("Time")
+    ax.set_ylabel("Time (seconds)")
     plt.show()
 
 
@@ -249,4 +243,34 @@ def find_item(target: int, linked_list: LinkedList):
 
 
 if __name__ == "__main__":
+    compare_simple_and_concurrent_safe_linked_lists()
     compare_standard_concurrent_safe_and_optimized_linked_lists()
+
+    # Test with the standard concurrent linked list and with the hand-over-hand linked list
+    linked_list = StandardConcurrentLinkedList()
+
+    for i in range(1000):
+        linked_list.insert(key=i)
+
+    thread_1 = threading.Thread(target=find_item, args=(10, linked_list))
+    thread_2 = threading.Thread(target=find_item, args=(900, linked_list))
+
+    thread_1.start()
+    thread_2.start()
+
+    thread_1.join()
+    thread_2.join()
+
+    linked_list = HandOverHandLinkedList()
+
+    for i in range(1000):
+        linked_list.insert(key=i)
+
+    thread_1 = threading.Thread(target=find_item, args=(10, linked_list))
+    thread_2 = threading.Thread(target=find_item, args=(900, linked_list))
+
+    thread_1.start()
+    thread_2.start()
+
+    thread_1.join()
+    thread_2.join()

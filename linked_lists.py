@@ -49,6 +49,9 @@ class SimpleLinkedList(LinkedList):
         current_node = self.head
 
         while current_node is not None:
+            # Print thread ID and the accessed key
+            print(threading.get_ident(), current_node.key)
+
             if current_node.key == key:
                 return True
             current_node = current_node.next
@@ -119,6 +122,9 @@ class HandOverHandLinkedList(SimpleLinkedList):
             # Release the lock of the previous node
             if prev_node is not None:
                 prev_node.lock.release()
+
+            # Print thread ID and the accessed key
+            print(threading.get_ident(), current_node.key)
 
             if current_node.key == key:
                 # Release the lock of the current node before returning to avoid deadlocking
