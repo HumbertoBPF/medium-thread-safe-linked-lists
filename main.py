@@ -1,6 +1,5 @@
 import threading
 from datetime import datetime
-from typing import Callable
 
 import matplotlib.pyplot as plt
 
@@ -198,7 +197,30 @@ def find_item(target: int, linked_list: LinkedList):
     return linked_list.lookup(key=target)
 
 
+def hybrid_hand_over_hand_linked_list_performance_vs_capacity():
+    capacity_array = []
+    execution_time_array = []
+
+    for n in range(9, 21):
+        capacity = 2 ** n
+
+        linked_list_for_lookup = initialize_linked_list(linked_list=HybridHandOverhandLinkedList(capacity=capacity), n=NUM_ITEMS)
+        execution_time = lookup_in_threads(linked_list=linked_list_for_lookup, n_threads=32)
+
+        capacity_array.append(capacity)
+        execution_time_array.append(execution_time)
+
+    fig, ax = plt.subplots()
+    ax.plot(capacity_array, execution_time_array, color="red", label="Execution time varying capacity")
+    ax.legend()
+    ax.set_title("Execution time vs capacity for a hybrid hand-over-hand linked list")
+    ax.set_xlabel("Capacity")
+    ax.set_ylabel("Execution time (seconds)")
+    plt.show()
+
+
 if __name__ == "__main__":
-    compare_linked_lists()
+    # compare_linked_lists()
     # test_concurrent_inserts_linked_list(linked_list=HandOverHandLinkedList())
     # test_standard_linked_list()
+    hybrid_hand_over_hand_linked_list_performance_vs_capacity()
